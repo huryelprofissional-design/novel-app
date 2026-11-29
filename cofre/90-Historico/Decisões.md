@@ -7,6 +7,7 @@ Decisões aprovadas pelo autor (mais novas primeiro). As do começo do projeto e
 
 | Data | Decisão |
 |---|---|
+| 2026-11-29 | Modelos de sistema: estilo das janelas **E1 Luar** (o atual), os 43 modelos ficam, painel do editor **P4 Formulário por campos** (cada campo vira uma caixa; rótulo e valor separados; caixas de tarefa; + linha / + barra / + rótulo / + tarefa; "Editar como texto" para casos livres). Página: https://claude.ai/artifact/ASVhayXKsGmUBSUbGJKNU4 |
 | 2026-11-29 | Efeitos: o leitor aceita os jeitos que a IA escreve (【】, `[x: …]`, janela em várias linhas) em vez de exigir o formato exato; janelas de RPG entendem as linhas sozinhas (barra, caixa, par, pódio, raridade); modelos editáveis no editor (✦). |
 | 2026-11-20 | Leitor Luar: falas com **fio ametista** à esquerda (D1) e narração em cinza calmo `#B9B2C9`; travessão sem cor. Página: https://claude.ai/artifact/WTCqpUB8KW3TWavTwYeFX9 |
 | 2026-11-18 | **Efeitos novos, do zero**: o autor escolheu 165 de 350 (página de seleção). Escrita única: `{nome: texto}`, `[nome &#124; campos]`, `::nome`. Só celular. Maestro v5 usa a Bíblia no formato fixo do app. Ver [[Efeitos]]. |

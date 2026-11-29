@@ -124,15 +124,15 @@ internal data class CampoForm(val rot: String?, val sep: String, val valor: Stri
 private val RXF_CHECK = Regex("^\\[( |x|X|✓|✔)?\\]\\s*(.*)$")
 private val RXF_BARRA = Regex("^(.{1,30}?)(:\\s*|\\s+)(\\d[\\d.]*\\s*/\\s*\\d[\\d.]*)\\s*$")
 private val RXF_POS = Regex("^(\\d{1,2})([.º°)]\\s+)(.+)$")
-private val RXF_PAR = Regex("^([^:]{1,26})(:\\s*)(.+)$")
+private val RXF_PAR = Regex("^([^:]{1,26})(:\\s+)(.+)$")
 private val RXF_STAT = Regex("^([A-ZÇÃÉÍÓÚ]{2,6})(\\s+)([+−-]?\\d.*)$")
 
 internal fun paraCampo(s: String): CampoForm {
     RXF_CHECK.find(s)?.let { return CampoForm(null, "", it.groupValues[2], check = true, feito = it.groupValues[1].isNotBlank()) }
-    RXF_BARRA.find(s)?.let { return CampoForm(it.groupValues[1].trim(), if (':' in it.groupValues[2]) ": " else " ", it.groupValues[3]) }
-    RXF_POS.find(s)?.let { return CampoForm(it.groupValues[1], ". ", it.groupValues[3]) }
-    RXF_PAR.find(s)?.let { return CampoForm(it.groupValues[1].trim(), ": ", it.groupValues[3]) }
-    RXF_STAT.find(s)?.let { return CampoForm(it.groupValues[1], " ", it.groupValues[3]) }
+    RXF_BARRA.find(s)?.let { return CampoForm(it.groupValues[1].trim(), it.groupValues[2], it.groupValues[3]) }
+    RXF_POS.find(s)?.let { return CampoForm(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
+    RXF_PAR.find(s)?.let { return CampoForm(it.groupValues[1].trim(), it.groupValues[2], it.groupValues[3]) }
+    RXF_STAT.find(s)?.let { return CampoForm(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
     if (" · " in s) return CampoForm(s.substringBefore(" · ").trim(), " · ", s.substringAfter(" · ").trim())
     return CampoForm(null, "", s)
 }

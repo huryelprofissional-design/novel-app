@@ -882,7 +882,7 @@ internal sealed interface LinhaRpg {
 
 private val RX_CHECK = Regex("^\\[( |x|X|✓|✔)?\\]\\s*(.+)$")
 private val RX_BARRA = Regex("^(.{1,30}?)[:\\s]+(\\d[\\d.]*)\\s*/\\s*(\\d[\\d.]*)\\s*$")
-private val RX_PAR = Regex("^([^:]{1,26}):\\s*(.+)$")
+private val RX_PAR = Regex("^([^:]{1,26}):\\s+(.+)$")
 private val RX_STAT = Regex("^([A-ZÇÃÉÍÓÚ]{2,6})\\s+([+−-]?\\d.*)$")
 private val RX_POS = Regex("^(\\d{1,2})[.º°)]\\s+(.+)$")
 private val RX_RANK = Regex("^(Rank|Grau|Classe)\\s+(\\S{1,4})$", RegexOption.IGNORE_CASE)
