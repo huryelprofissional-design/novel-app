@@ -54,4 +54,41 @@ class FxTest {
         assertEquals("ele pegou o celular.", ch[1])
         assertEquals(listOf("Ele leu [nota do autor] e riu."), Fx.dividirLinha("Ele leu [nota do autor] e riu."))
     }
+
+    @Test fun jeitosQueAIaEscreve() {
+        // 【Sistema】 texto, [Sistema: texto], **[x]**
+        assertEquals(listOf("Você subiu de nível!"), (Fx.dividirLinha("【Sistema】 Você subiu de nível!").single() as FxUso).campos)
+        assertEquals(listOf("Missão aceita"), Fx.lerLinha("[Sistema: Missão aceita]")!!.campos)
+        assertEquals(FxTipo.JANELA, Fx.lerLinha("**[ALERTA | Veneno]**")!!.def.tipo)
+        assertEquals(FxTipo.JANELA, Fx.lerLinha("[Notificação | Nova mensagem]")!!.def.tipo)
+    }
+
+    @Test fun janelaEmVariasLinhas() {
+        val t = "Ele abriu os olhos.
+
+[Sistema]
+Missão aceita.
+Recompensa: 500 XP
+
+Ele sorriu."
+        val j = Fx.juntarBlocos(t)
+        assertEquals(t.lines().size, j.lines().size)
+        val u = j.lines().firstNotNullOf { Fx.lerLinha(it) }
+        assertEquals(listOf("Missão aceita.", "Recompensa: 500 XP"), u.campos)
+        val aberta = Fx.juntarBlocos("[status | Kang
+HP 80/100
+FOR 40]")
+        assertEquals(listOf("Kang", "HP 80/100", "FOR 40"), Fx.lerLinha(aberta.lines().first())!!.campos)
+        // texto comum com colchete não vira janela
+        assertEquals("[nota]
+Ele riu.", Fx.juntarBlocos("[nota]
+Ele riu."))
+    }
+
+    @Test fun todosOsModelosSaoEntendidos() {
+        FxModelos.TODOS.forEach { m ->
+            val u = Fx.dividirLinha(Fx.juntarBlocos(m.texto)).firstOrNull { it is FxUso }
+            assertNotNull("modelo não reconhecido: ${m.nome} → ${m.texto}", u)
+        }
+    }
 }

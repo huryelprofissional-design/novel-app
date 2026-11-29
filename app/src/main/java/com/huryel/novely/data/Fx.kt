@@ -14,6 +14,8 @@ enum class FxTipo {
     LETRAS, FRASE, DIGITAR, DECIFRAR, TRADUZ, CORRIGE, ECO, MULTIDAO, JANELA, FICHA, CONTAR, BARRA, CHAT, NOTIF, CARTA,
     SELO, CONQUISTA, QUADROS, DIVIDE, ESCOLHA, PULSO, LIGACAO, TERMINAL, OBITO, LEGENDA, ABERTURA, CREDITOS, CORTE, RACHA,
     GOTAS, RELOGIO, PARTICULAS, TINTA, VINHETA, RESPIRO, ONDAS, PAUSA,
+    /** janelas de RPG com linhas que se entendem sozinhas (barras "HP 80/100", "[x] tarefa", "Rótulo: valor", "1. Nome") */
+    PAINEL, CHEFE, LOG, SLOTS,
 }
 
 /** modo = variação dentro do tipo; rotulo = título fixo (janela, barra, contador…); padrao = texto quando o autor não escreve nada. */
@@ -47,7 +49,7 @@ object Fx {
         "vida" to FxDef(FxTipo.BARRA, "vermelho", "VIDA"), "tempo" to FxDef(FxTipo.CONTAR, "desce", "segundos"),
         "rank" to FxDef(FxTipo.SELO, "ouro", "RANK "), "loja" to FxDef(FxTipo.JANELA, "ouro", "LOJA"),
         "defeito" to FxDef(FxTipo.DECIFRAR), "constelacao" to FxDef(FxTipo.JANELA, "roxo", "CONSTELAÇÃO"),
-        "inventario" to FxDef(FxTipo.QUADROS), "recompensa" to p("moedas"),
+        "inventario" to FxDef(FxTipo.SLOTS), "recompensa" to p("moedas"),
         "penalidade" to FxDef(FxTipo.JANELA, "vermelho", "PENALIDADE"), "xp" to FxDef(FxTipo.CONTAR, "sobe", "XP"),
         "mana" to FxDef(FxTipo.BARRA, "azul", "MANA"), "titulo" to FxDef(FxTipo.SELO, "roxo"),
         // luta
@@ -100,6 +102,24 @@ object Fx {
         // começos e personagens
         "abertura" to FxDef(FxTipo.ABERTURA), "creditos" to FxDef(FxTipo.CREDITOS), "epigrafe" to f("epigrafe"),
         "entra" to FxDef(FxTipo.ABERTURA), "ficha" to FxDef(FxTipo.FICHA), "afinidade" to FxDef(FxTipo.BARRA, "rosa", "AFINIDADE"),
+        // RPG e sistema (modelos de 2026-11-29)
+        "atributos" to FxDef(FxTipo.PAINEL, "azul+nome", "STATUS"), "janela de status" to FxDef(FxTipo.PAINEL, "azul+nome", "STATUS"),
+        "missao diaria" to FxDef(FxTipo.PAINEL, "azul", "MISSÃO DIÁRIA"), "quest diaria" to FxDef(FxTipo.PAINEL, "azul", "MISSÃO DIÁRIA"),
+        "item" to FxDef(FxTipo.PAINEL, "raridade+nome", "ITEM OBTIDO"), "skill" to FxDef(FxTipo.PAINEL, "roxo+nome", "HABILIDADE"),
+        "subiu" to FxDef(FxTipo.PAINEL, "ouro", "SUBIU DE NÍVEL"), "level up" to FxDef(FxTipo.PAINEL, "ouro", "SUBIU DE NÍVEL"),
+        "dungeon" to FxDef(FxTipo.PAINEL, "vermelho+nome", "PORTAL"), "masmorra" to FxDef(FxTipo.PAINEL, "vermelho+nome", "PORTAL"),
+        "chefe" to FxDef(FxTipo.CHEFE), "boss" to FxDef(FxTipo.CHEFE), "classe" to FxDef(FxTipo.PAINEL, "roxo+nome", "CLASSE NOVA"),
+        "conquista" to FxDef(FxTipo.CONQUISTA, rotulo = "Conquista"), "registro" to FxDef(FxTipo.LOG), "log" to FxDef(FxTipo.LOG),
+        "grupo" to FxDef(FxTipo.PAINEL, "azul", "GRUPO"), "ranking" to FxDef(FxTipo.PAINEL, "ouro", "RANKING"),
+        "decisao" to FxDef(FxTipo.PAINEL, "azul+botoes", "ESCOLHA DO SISTEMA"), "patrocinio" to FxDef(FxTipo.PAINEL, "ouro+nome", "PATROCÍNIO"),
+        "condicao" to FxDef(FxTipo.PAINEL, "vermelho+nome", "CONDIÇÃO"), "evolucao" to FxDef(FxTipo.PAINEL, "roxo", "EVOLUÇÃO"),
+        "mochila" to FxDef(FxTipo.SLOTS), "recompensas" to FxDef(FxTipo.PAINEL, "ouro", "RECOMPENSAS"),
+        "tutorial" to FxDef(FxTipo.PAINEL, "verde", "TUTORIAL"), "guilda" to FxDef(FxTipo.PAINEL, "roxo+nome", "GUILDA"),
+        "dungeon concluida" to FxDef(FxTipo.PAINEL, "ouro", "DUNGEON CONCLUÍDA"), "morte do jogador" to FxDef(FxTipo.PAINEL, "vermelho", "VOCÊ MORREU"),
+        // nomes que a IA costuma usar para as janelas
+        "notificacao" to FxDef(FxTipo.JANELA, "azul", "SISTEMA"), "mensagem" to FxDef(FxTipo.JANELA, "azul", "SISTEMA"),
+        "janela" to FxDef(FxTipo.JANELA, "azul", "SISTEMA"), "aviso" to FxDef(FxTipo.JANELA, "vermelho", "PERIGO"),
+        "quest" to FxDef(FxTipo.JANELA, "azul", "MISSÃO"),
     )
 
     fun def(nome: String): FxDef? = CATALOGO[chave(nome)]
@@ -111,14 +131,62 @@ object Fx {
 
     private fun campos(s: String) = s.split('|').map { it.trim() }
 
-    private val RX_BLOCO_MEIO = Regex("\\[([^\\[\\]|\\n]{1,30})(?:\\|([^\\[\\]\\n]*))?\\]")
-    private val SEPARA_BARRA = setOf(FxTipo.CHAT, FxTipo.QUADROS, FxTipo.MULTIDAO, FxTipo.CREDITOS, FxTipo.TERMINAL, FxTipo.FICHA)
+    private val RX_BLOCO_MEIO = Regex("\\[([^\\[\\]|:\\n]{1,30})(?:[|:]([^\\[\\]\\n]*))?\\]")
+
+    /** 【Sistema】, ［x］ e **[x]** viram [x]. */
+    fun normalizar(l0: String): String {
+        var l = l0.replace('【', '[').replace('】', ']').replace('［', '[').replace('］', ']').trim()
+        if ((l.startsWith("**") && l.endsWith("**")) || (l.startsWith("__") && l.endsWith("__"))) {
+            val dentro = l.substring(2, l.length - 2).trim()
+            if (dentro.startsWith("[") || dentro.startsWith("::")) l = dentro
+        }
+        return l
+    }
+
+    private val RX_SO_NOME = Regex("^\\[([^\\[\\]|:\\n]{1,30})\\]$")
+    private val RX_ABERTO = Regex("^\\[([^\\[\\]|:\\n]{1,30})[|:]([^\\]]*)$")
+
+    /**
+     * Janelas escritas em várias linhas viram uma linha só (as linhas usadas ficam vazias, para a contagem não mudar):
+     *   [Sistema]            ou   [status | Kang
+     *   Missão aceita.            HP 80/100]
+     *   Recompensa: 500 XP
+     */
+    fun juntarBlocos(texto: String): String {
+        if ('[' !in texto && '【' !in texto && '［' !in texto) return texto
+        val ls = texto.lines().toMutableList()
+        var i = 0
+        while (i < ls.size) {
+            val l = normalizar(ls[i])
+            val so = RX_SO_NOME.find(l)
+            val ab = if (so == null) RX_ABERTO.find(l) else null
+            val m = so ?: ab
+            val d = m?.let { def(it.groupValues[1]) }
+            if (m == null || d == null || (so != null && d.padrao.isNotEmpty())) { i++; continue }
+            val cs = ArrayList<String>()
+            if (ab != null && ab.groupValues[2].isNotBlank()) cs.add(ab.groupValues[2].trim())
+            var j = i + 1
+            var fechou = so != null
+            while (j < ls.size && ls[j].isNotBlank() && j - i <= 16) {
+                var t = ls[j].trim().removePrefix("- ").removePrefix("• ").trim()
+                if (so != null && (lerLinha(t) != null || t.startsWith("—") || t.length > 90)) break
+                if (!fechou && t.endsWith("]")) { cs.add(t.dropLast(1).trim()); j++; fechou = true; break }
+                cs.add(t); j++
+            }
+            if (!fechou || cs.isEmpty()) { i++; continue }
+            ls[i] = "[" + m.groupValues[1].trim() + " | " + cs.filter { it.isNotEmpty() }.joinToString(" | ") + "]"
+            for (k in i + 1 until j) ls[k] = ""
+            i = j
+        }
+        return ls.joinToString("\n")
+    }
+    private val SEPARA_BARRA = setOf(FxTipo.CHAT, FxTipo.QUADROS, FxTipo.MULTIDAO, FxTipo.CREDITOS, FxTipo.TERMINAL, FxTipo.FICHA, FxTipo.SLOTS, FxTipo.LOG)
 
     /** Efeitos [nome | …] e ::nome também no meio da linha (texto antes e depois vira parágrafo; num contador, o texto curto depois vira rótulo). */
     fun dividirLinha(linha: String): List<Any> {
         lerLinha(linha)?.let { return listOf(it) }
         val saida = ArrayList<Any>()
-        var resto = linha
+        var resto = normalizar(linha)
         // "::nome" depois de texto
         while (true) {
             val m = RX_BLOCO_MEIO.findAll(resto).firstOrNull { def(it.groupValues[1]) != null } ?: break
@@ -129,6 +197,8 @@ object Fx {
             if (u.def.tipo == FxTipo.CONTAR && depois.isNotEmpty() && depois.length <= 40 && u.campos.size == 1) {
                 u = u.copy(campos = u.campos + depois.trimEnd('.')); depois = ""
             }
+            // "[Sistema] Você subiu de nível!": o texto depois é o conteúdo da janela
+            if (u.campos.isEmpty() && u.def.padrao.isEmpty() && depois.isNotEmpty() && antes.isEmpty()) { u = u.copy(campos = listOf(depois)); depois = "" }
             saida.add(u)
             resto = depois
         }
@@ -138,10 +208,13 @@ object Fx {
 
     /** O efeito de uma linha inteira, ou null se a linha é texto comum. */
     fun lerLinha(linha0: String): FxUso? {
-        val l = linha0.trim()
+        val l = normalizar(linha0)
         if (l.length < 3) return null
         if (l.startsWith("[") && l.endsWith("]") && !l.startsWith("[[")) {
-            val ps = campos(l.substring(1, l.length - 1))
+            val dentro = l.substring(1, l.length - 1)
+            // [Sistema: Missão aceita] também vale
+            val ps = if ('|' !in dentro && ':' in dentro && def(dentro.substringBefore(':')) != null)
+                listOf(dentro.substringBefore(':')) + campos(dentro.substringAfter(':')) else campos(dentro)
             val d = def(ps[0]) ?: return null
             val cs = ps.drop(1).filter { it.isNotEmpty() }
             return FxUso(chave(ps[0]), d, if (d.tipo in SEPARA_BARRA) cs.flatMap { it.split(" / ").map(String::trim) }.filter { it.isNotEmpty() } else cs)
@@ -169,7 +242,8 @@ object Fx {
         val cs = u.campos.ifEmpty { u.def.padrao.split('|').filter { it.isNotBlank() } }
         return when (u.def.tipo) {
             FxTipo.TRADUZ, FxTipo.CORRIGE -> cs.lastOrNull().orEmpty()
-            FxTipo.JANELA -> (listOf(u.def.rotulo) + cs).joinToString(". ")
+            FxTipo.JANELA, FxTipo.PAINEL -> (listOf(u.def.rotulo) + cs).joinToString(". ")
+            FxTipo.CHEFE -> cs.firstOrNull().orEmpty()
             FxTipo.SELO -> u.def.rotulo + cs.joinToString(" ")
             FxTipo.CHAT -> cs.joinToString(". ") { it.substringAfter(':').trim() }
             FxTipo.PULSO, FxTipo.RELOGIO -> cs.joinToString(". ")
@@ -178,7 +252,7 @@ object Fx {
     }
 
     /** Texto sem nenhum efeito (resumos, trechos de divulgação): efeitos viram o texto que eles mostram. */
-    fun textoSimples(t: String): String = t.lines().joinToString("\n") { linha ->
+    fun textoSimples(t: String): String = juntarBlocos(t).lines().joinToString("\n") { linha ->
         dividirLinha(linha).joinToString(" ") { p ->
             if (p is FxUso) plano(p) else RX_INLINE.replace(p as String) { m -> if (conhecido(m.groupValues[1])) campos(m.groupValues[2]).last() else m.value }
         }

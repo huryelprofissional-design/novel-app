@@ -174,7 +174,7 @@ fun montarBlocos(texto: String, origens: MutableList<Int>? = null): List<Bloco> 
     val saida = ArrayList<Bloco>(texto.length / 300 + 4)
     var nLinha = -1
     var anteriorVazia = true
-    com.huryel.novely.data.Limpeza.limparTexto(texto).lineSequence().forEach { bruta ->
+    com.huryel.novely.data.Limpeza.limparTexto(com.huryel.novely.data.Fx.juntarBlocos(texto)).lineSequence().forEach { bruta ->
         if (origens != null) while (origens.size < saida.size) origens.add(nLinha)
         nLinha++
         val linha = Marcas.limpar(bruta).trim()
@@ -184,7 +184,7 @@ fun montarBlocos(texto: String, origens: MutableList<Int>? = null): List<Bloco> 
             linha.isEmpty() -> {}
             podeSerTitulo && Texto.ehTituloCapitulo(linha) && !linha.startsWith("#") -> saida.add(Bloco.Titulo(Texto.tituloLimpo(linha)))
             linha == "* * *" || linha == "***" || linha == "---" || linha == "◆" -> saida.add(Bloco.Separador)
-            '[' in linha && com.huryel.novely.data.Fx.dividirLinha(linha).any { it is com.huryel.novely.data.FxUso } || com.huryel.novely.data.Fx.lerLinha(linha) != null ->
+            ('[' in linha || '【' in linha) && com.huryel.novely.data.Fx.dividirLinha(linha).any { it is com.huryel.novely.data.FxUso } || com.huryel.novely.data.Fx.lerLinha(linha) != null ->
                 com.huryel.novely.data.Fx.dividirLinha(linha).forEach { pd ->
                     if (pd is com.huryel.novely.data.FxUso) saida.add(Bloco.Efeito(pd)) else (pd as String).let { saida.add(Bloco.Paragrafo(estilizar(it), ehFala(it))) }
                 }

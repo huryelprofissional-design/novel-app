@@ -41,6 +41,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.unit.sp
 import com.huryel.novely.data.FxTipo
 import com.huryel.novely.data.FxUso
@@ -67,10 +69,15 @@ private val FxMono = FontFamily.Monospace
 private fun fase(t: Float, a: Float, b: Float) = ((t - a) / (b - a)).coerceIn(0f, 1f)
 private fun suave(x: Float) = 1f - (1f - x) * (1f - x) * (1f - x)
 
+/** true = efeitos já no fim, sem animar (fotos de teste). */
+val LocalFxFinal = androidx.compose.runtime.staticCompositionLocalOf { false }
+/** true = sem som nem vibração (lista de modelos do editor). */
+val LocalFxSilencioso = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** Progresso 0→1 que recomeça quando [vez] muda; parado em 1 com "reduzir animações". */
 @Composable
 private fun progresso(vez: Int, dur: Int): Float {
-    val sem = reduzirAnimacoes()
+    val sem = reduzirAnimacoes() || LocalFxFinal.current
     val a = remember(vez) { Animatable(if (sem) 1f else 0f) }
     LaunchedEffect(vez, sem) { if (!sem) a.animateTo(1f, tween(dur, easing = LinearEasing)) }
     return a.value
@@ -117,7 +124,9 @@ private fun Double.em2() = androidx.compose.ui.unit.TextUnit(this.toFloat(), and
 fun FxBloco(u: FxUso, estilo: TextStyle, modifier: Modifier = Modifier) {
     var vez by remember { mutableIntStateOf(0) }
     val ctx = LocalContext.current
+    val silencioso = LocalFxSilencioso.current || LocalFxFinal.current
     LaunchedEffect(vez) {
+        if (silencioso) return@LaunchedEffect
         when (u.def.modo) {
             "vibra" -> vibrar(ctx, longArrayOf(0, 120, 80, 160))
             "batida" -> vibrar(ctx, longArrayOf(0, 60, 120, 60, 420, 60, 120, 60))
@@ -131,10 +140,21 @@ fun FxBloco(u: FxUso, estilo: TextStyle, modifier: Modifier = Modifier) {
             }
         }
     }
-    val base = estilo.copy(textAlign = TextAlign.Center, fontSize = estilo.fontSize * 1.08f)
+    val base = estilo.copy(textAlign = TextAlign.Center, fontSize = if (estilo.fontSize.isSpecified) estilo.fontSize * 1.08f else 19.sp,
+        color = if (estilo.color.isSpecified) estilo.color else FxCreme)
+    // janelas com linhas de RPG ("HP 80/100", "[x] tarefa", "Rótulo: valor") viram painel
+    val campos = cs(u)
+    val painel = (u.def.tipo == FxTipo.JANELA && (campos.size > 1 || campos.any { ehLinhaRpg(it) })) ||
+        (u.def.tipo == FxTipo.FICHA && campos.drop(1).any { ehLinhaRpg(it) }) || (u.def.tipo == FxTipo.CONQUISTA && campos.size > 1)
     Box(modifier.fillMaxWidth().padding(vertical = 6.dp)
         .clickable(remember { MutableInteractionSource() }, null) { vez++ }, contentAlignment = Alignment.Center) {
-        when (u.def.tipo) {
+        if (painel) FxPainel(when (u.def.tipo) { FxTipo.JANELA -> u.def.modo; FxTipo.FICHA -> (if (u.def.modo == "vermelho") "vermelho" else "azul") + "+nome"; else -> "roxo+nome" },
+            when (u.def.tipo) { FxTipo.FICHA -> if (u.def.modo == "vermelho") "FERIDA" else "STATUS"; FxTipo.CONQUISTA -> u.def.rotulo.uppercase(); else -> u.def.rotulo }, campos, vez)
+        else when (u.def.tipo) {
+            FxTipo.PAINEL -> FxPainel(u.def.modo, u.def.rotulo, campos, vez)
+            FxTipo.CHEFE -> FxChefe(campos, vez)
+            FxTipo.LOG -> FxLog(campos, vez)
+            FxTipo.SLOTS -> FxSlots(campos, vez)
             FxTipo.LETRAS -> FxLetras(cs(u).joinToString(" "), u.def.modo, base, vez)
             FxTipo.FRASE -> FxFrase(cs(u).joinToString(" ").ifEmpty { if (u.def.modo == "batida" || u.def.modo == "coracao") "♥" else "" }, u.def.modo, base, vez)
             FxTipo.DIGITAR -> FxDigitar(cs(u).joinToString(" "), base.copy(fontStyle = if (u.def.modo == "italico") FontStyle.Italic else base.fontStyle), vez)
@@ -846,5 +866,203 @@ private fun FxParticulas(tipo: String, texto: String, vez: Int) {
         }
     }, contentAlignment = Alignment.Center) {
         Text(texto, fontStyle = FontStyle.Italic, fontSize = 20.sp, color = FxCreme, textAlign = TextAlign.Center, style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 12f)), modifier = Modifier.padding(12.dp))
+    }
+}
+
+
+// ───────── RPG e sistema: painel que entende cada linha ─────────
+
+internal sealed interface LinhaRpg {
+    data class Check(val feito: Boolean, val t: String) : LinhaRpg
+    data class Barra(val rot: String, val v: Float, val max: Float) : LinhaRpg
+    data class Par(val rot: String, val valor: String) : LinhaRpg
+    data class Pos(val n: Int, val t: String) : LinhaRpg
+    data class Txt(val t: String) : LinhaRpg
+}
+
+private val RX_CHECK = Regex("^\\[( |x|X|✓|✔)?\\]\\s*(.+)$")
+private val RX_BARRA = Regex("^(.{1,30}?)[:\\s]+(\\d[\\d.]*)\\s*/\\s*(\\d[\\d.]*)\\s*$")
+private val RX_PAR = Regex("^([^:]{1,26}):\\s*(.+)$")
+private val RX_STAT = Regex("^([A-ZÇÃÉÍÓÚ]{2,6})\\s+([+−-]?\\d.*)$")
+private val RX_POS = Regex("^(\\d{1,2})[.º°)]\\s+(.+)$")
+private val RX_RANK = Regex("^(Rank|Grau|Classe)\\s+(\\S{1,4})$", RegexOption.IGNORE_CASE)
+
+internal fun lerLinhaRpg(s0: String): LinhaRpg {
+    val s = s0.trim()
+    RX_CHECK.find(s)?.let { return LinhaRpg.Check(it.groupValues[1].isNotBlank(), it.groupValues[2]) }
+    RX_BARRA.find(s)?.let { return LinhaRpg.Barra(it.groupValues[1].trim().trimEnd(':'), num(it.groupValues[2], 0f), num(it.groupValues[3], 100f).coerceAtLeast(1f)) }
+    RX_POS.find(s)?.let { return LinhaRpg.Pos(it.groupValues[1].toInt(), it.groupValues[2]) }
+    RX_PAR.find(s)?.let { return LinhaRpg.Par(it.groupValues[1].trim(), it.groupValues[2].trim()) }
+    RX_STAT.find(s)?.let { return LinhaRpg.Par(it.groupValues[1], it.groupValues[2].trim()) }
+    RX_RANK.find(s)?.let { return LinhaRpg.Par(it.groupValues[1], it.groupValues[2]) }
+    if (" · " in s) return LinhaRpg.Par(s.substringBefore(" · ").trim(), s.substringAfter(" · ").trim())
+    return LinhaRpg.Txt(s)
+}
+
+internal fun ehLinhaRpg(s: String) = lerLinhaRpg(s) !is LinhaRpg.Txt
+
+private fun corDoModo(m: String) = when (m) {
+    "vermelho" -> Color(0xFFFF5C6F); "ouro" -> Color(0xFFE6C15A); "roxo" -> FxRoxo; "verde" -> FxVerde; else -> Color(0xFF5FB7FF)
+}
+
+/** Cor de raridade ou rank (Comum, Raro, Épico, Lendário… / F a SSS). */
+internal fun corRaridade(v: String): Color? = when (com.huryel.novely.data.Fx.chave(v).trim()) {
+    "comum", "f", "e" -> Color(0xFFB8B3C4)
+    "incomum", "d" -> Color(0xFF7BD88F)
+    "raro", "rara", "c", "b" -> Color(0xFF5FB7FF)
+    "epico", "epica", "a" -> Color(0xFFB98CFF)
+    "lendario", "lendaria", "s" -> Color(0xFFF3C35A)
+    "mitico", "mitica", "ss", "sss", "divino", "divina" -> Color(0xFFFF5C6F)
+    "oculto", "oculta", "unico", "unica", "?" -> Color(0xFFFF6AD5)
+    else -> null
+}
+
+private fun corValor(v: String, cor: Color): Color = when {
+    v.startsWith("+") -> FxVerde
+    v.startsWith("−") || (v.startsWith("-") && v.length > 1 && v[1].isDigit()) -> Color(0xFFFF6B7F)
+    "→" in v -> FxOuro
+    else -> corRaridade(v) ?: Color.White.copy(alpha = 0.92f)
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FxPainel(modo: String, titulo: String, campos: List<String>, vez: Int) {
+    val flags = modo.split('+')
+    val comNome = "nome" in flags && campos.isNotEmpty() && !ehLinhaRpg(campos[0])
+    val botoes = "botoes" in flags
+    val nome = if (comNome) campos[0] else null
+    val linhas = if (comNome) campos.drop(1) else campos
+    val lidas = remember(linhas) { linhas.map { lerLinhaRpg(it) } }
+    val raridade = lidas.firstNotNullOfOrNull { l -> (l as? LinhaRpg.Par)?.takeIf { com.huryel.novely.data.Fx.chave(it.rot) in setOf("raridade", "rank", "grau") }?.let { corRaridade(it.valor) } }
+    val cor = if ("raridade" in flags || raridade != null) raridade ?: corDoModo(flags.first()) else corDoModo(flags.first())
+    val t = progresso(vez, 700 + lidas.size * 220)
+    val abre = suave(fase(t, 0f, 0.22f))
+    Column(Modifier.fillMaxWidth(0.94f).graphicsLayer { scaleY = 0.02f + 0.98f * abre; scaleX = 0.25f + 0.75f * fase(abre, 0f, 0.5f) }
+        .clip(RoundedCornerShape(4.dp)).background(Brush.verticalGradient(listOf(cor.copy(alpha = 0.16f), Color(0xFF07050F).copy(alpha = 0.9f))))
+        .border(1.dp, cor.copy(alpha = 0.85f), RoundedCornerShape(4.dp))
+        .drawBehind { drawRect(cor.copy(alpha = 0.25f), size = Size(size.width, 2.dp.toPx())) }) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("◆ ", fontSize = 9.sp, color = cor)
+            Text(titulo.uppercase(), fontFamily = FxMono, fontSize = 11.sp, letterSpacing = 3.sp, color = cor, modifier = Modifier.weight(1f))
+            Text("◆", fontSize = 9.sp, color = cor)
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(cor.copy(alpha = 0.5f)))
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            if (nome != null) Text(nome, fontFamily = InstrumentSerif, fontSize = 26.sp, color = Color.White, textAlign = TextAlign.Center,
+                style = TextStyle(shadow = Shadow(cor.copy(alpha = 0.8f), blurRadius = 18f)),
+                modifier = Modifier.fillMaxWidth().graphicsLayer { val k = fase(t, 0.15f, 0.35f); alpha = k; scaleX = 0.9f + 0.1f * k; scaleY = scaleX })
+            if (botoes) {
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+                    linhas.forEachIndexed { i, b ->
+                        val k = fase(t, 0.3f + i * 0.1f, 0.5f + i * 0.1f)
+                        Text(b, fontFamily = FxMono, fontSize = 13.sp, color = if (i == 0) Color.Black else Color.White,
+                            modifier = Modifier.graphicsLayer { alpha = k }.clip(RoundedCornerShape(3.dp)).background(if (i == 0) cor else Color.Transparent)
+                                .border(1.dp, cor, RoundedCornerShape(3.dp)).padding(horizontal = 14.dp, vertical = 7.dp))
+                    }
+                }
+            } else lidas.forEachIndexed { i, l ->
+                val ini = 0.25f + i * 0.7f / lidas.size.coerceAtLeast(1)
+                val k = suave(fase(t, ini, ini + 0.18f))
+                Box(Modifier.fillMaxWidth().graphicsLayer { alpha = k; translationX = (1 - k) * -18.dp.toPx() }) { LinhaPainel(l, cor, fase(t, ini, ini + 0.35f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LinhaPainel(l: LinhaRpg, cor: Color, k: Float) {
+    when (l) {
+        is LinhaRpg.Check -> Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(15.dp).border(1.dp, cor, RoundedCornerShape(2.dp)).background(if (l.feito && k > 0.6f) cor.copy(alpha = 0.35f) else Color.Transparent), contentAlignment = Alignment.Center) {
+                if (l.feito && k > 0.6f) Text("✓", fontSize = 11.sp, color = Color.White)
+            }
+            Text(l.t, fontFamily = FxMono, fontSize = 13.sp, color = Color.White.copy(alpha = if (l.feito) 0.6f else 0.92f), modifier = Modifier.padding(start = 10.dp),
+                textDecoration = if (l.feito && k > 0.8f) TextDecoration.LineThrough else null)
+        }
+        is LinhaRpg.Barra -> Column {
+            val frac = (l.v / l.max).coerceIn(0f, 1f)
+            val corBarra = when (com.huryel.novely.data.Fx.chave(l.rot).substringAfterLast(' ')) { "hp", "vida" -> Color(0xFFFF5C6F); "mp", "mana" -> Color(0xFF5FB7FF); "xp", "exp" -> FxVerde; "sp", "stamina", "energia" -> FxOuro; else -> cor }
+            Row { Text(l.rot.uppercase(), fontFamily = FxMono, fontSize = 11.sp, letterSpacing = 1.sp, color = FxSuave, modifier = Modifier.weight(1f))
+                Text("${fmtNum(l.v * suave(k))}/${fmtNum(l.max)}", fontFamily = FxMono, fontSize = 11.sp, color = Color.White) }
+            Box(Modifier.padding(top = 3.dp).fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF1A1330))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(frac * suave(k)).background(Brush.horizontalGradient(listOf(corBarra.copy(alpha = 0.7f), corBarra))))
+            }
+        }
+        is LinhaRpg.Par -> Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(l.rot.uppercase(), fontFamily = FxMono, fontSize = 11.sp, letterSpacing = 1.sp, color = FxSuave, modifier = Modifier.weight(1f))
+            Text(l.valor, fontFamily = FxMono, fontSize = 13.sp, color = corValor(l.valor, cor), textAlign = TextAlign.End,
+                style = TextStyle(shadow = corRaridade(l.valor)?.let { Shadow(it.copy(alpha = 0.7f), blurRadius = 10f) }))
+        }
+        is LinhaRpg.Pos -> Row(verticalAlignment = Alignment.CenterVertically) {
+            val medalha = when (l.n) { 1 -> FxOuro; 2 -> Color(0xFFD6D3E0); 3 -> Color(0xFFD69A6A); else -> FxSuave }
+            Box(Modifier.size(22.dp).clip(CircleShape).border(1.dp, medalha, CircleShape).background(if (l.n <= 3) medalha.copy(alpha = 0.2f) else Color.Transparent), contentAlignment = Alignment.Center) {
+                Text("${l.n}", fontFamily = FxMono, fontSize = 11.sp, color = medalha)
+            }
+            Text(l.t, fontSize = 14.sp, color = if (l.n == 1) FxOuro else Color.White, modifier = Modifier.padding(start = 10.dp))
+        }
+        is LinhaRpg.Txt -> Text(l.t, fontFamily = FxMono, fontSize = 13.sp, lineHeight = 18.sp,
+            color = if ("→" in l.t) FxOuro else if (l.t.startsWith("+")) FxVerde else Color.White.copy(alpha = 0.9f))
+    }
+}
+
+private fun fmtNum(v: Float): String = if (v >= 1000) String.format(java.util.Locale("pt", "BR"), "%,d", v.toLong()) else v.toInt().toString()
+
+/** [chefe | Nome | vida de | vida até | extra…] */
+@Composable
+private fun FxChefe(c: List<String>, vez: Int) {
+    val nome = c.getOrNull(0).orEmpty()
+    val de = num(c.getOrNull(1), 100f).coerceIn(0f, 100f); val ate = num(c.getOrNull(2), de).coerceIn(0f, 100f)
+    val extra = c.drop(3)
+    val t = progresso(vez, 2200)
+    val frente = de + (ate - de) * suave(fase(t, 0.35f, 0.55f))
+    val fantasma = de + (ate - de) * suave(fase(t, 0.6f, 0.95f))
+    val vermelho = Color(0xFFFF3B4F)
+    Column(Modifier.fillMaxWidth(0.94f), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("CHEFE", fontFamily = FxMono, fontSize = 10.sp, letterSpacing = 5.sp, color = vermelho, modifier = Modifier.graphicsLayer { alpha = fase(t, 0f, 0.15f) })
+        Text(nome, fontFamily = InstrumentSerif, fontSize = 30.sp, color = Color.White, textAlign = TextAlign.Center,
+            style = TextStyle(shadow = Shadow(vermelho.copy(alpha = 0.8f), blurRadius = 22f)),
+            modifier = Modifier.graphicsLayer { val k = suave(fase(t, 0.05f, 0.3f)); alpha = k; scaleX = 1.3f - 0.3f * k; scaleY = scaleX })
+        Box(Modifier.padding(top = 8.dp).fillMaxWidth().height(14.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF1A0A10)).border(1.dp, vermelho.copy(alpha = 0.6f), RoundedCornerShape(2.dp))
+            .graphicsLayer { if (t in 0.35f..0.5f) translationX = sin(t * 160) * 3.dp.toPx() }) {
+            Box(Modifier.fillMaxHeight().fillMaxWidth((maxOf(fantasma, frente) / 100f).coerceIn(0f, 1f)).background(Color.White.copy(alpha = 0.55f)))
+            Box(Modifier.fillMaxHeight().fillMaxWidth((frente / 100f).coerceIn(0f, 1f)).background(Brush.horizontalGradient(listOf(Color(0xFF8A0F22), vermelho))))
+        }
+        Text("${frente.toInt()}%", fontFamily = FxMono, fontSize = 11.sp, color = Color.White, modifier = Modifier.align(Alignment.End).padding(top = 3.dp))
+        extra.forEach { Text(it, fontStyle = FontStyle.Italic, fontSize = 14.sp, color = Color(0xFFFFB0BA), modifier = Modifier.graphicsLayer { alpha = fase(t, 0.7f, 1f) }) }
+    }
+}
+
+/** [registro | Você matou um Goblin. | +10 XP | Item obtido: Adaga] — mensagens do sistema empilhando. */
+@Composable
+private fun FxLog(c: List<String>, vez: Int) {
+    val t = progresso(vez, 400 + c.size * 450)
+    Column(Modifier.fillMaxWidth(0.94f).clip(RoundedCornerShape(4.dp)).background(Color(0xCC07050F)).border(1.dp, Color(0xFF2C2348), RoundedCornerShape(4.dp)).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        c.forEachIndexed { i, s ->
+            val k = suave(fase(t, i * 0.9f / c.size, i * 0.9f / c.size + 0.15f))
+            val cor = when { s.startsWith("+") -> FxVerde; s.startsWith("−") || s.startsWith("-") -> Color(0xFFFF6B7F); ':' in s -> Color(0xFFBFD9FF); else -> Color.White.copy(alpha = 0.9f) }
+            Text("› $s", fontFamily = FxMono, fontSize = 12.sp, color = cor, modifier = Modifier.graphicsLayer { alpha = k; translationX = (1 - k) * -24.dp.toPx() })
+        }
+    }
+}
+
+/** [mochila | Espada | Poção x3 | Mapa] — espaços de inventário. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FxSlots(c: List<String>, vez: Int) {
+    val t = progresso(vez, 500 + c.size * 180)
+    val itens = c + List((4 - c.size % 4) % 4) { "" }
+    FlowRow(Modifier.fillMaxWidth(0.94f), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 4) {
+        itens.forEachIndexed { i, s ->
+            val k = suave(fase(t, i * 0.8f / itens.size, i * 0.8f / itens.size + 0.2f))
+            val qtd = Regex("\\s*[x×]\\s*(\\d+)$").find(s)
+            val nomeItem = if (qtd != null) s.substring(0, qtd.range.first) else s
+            Box(Modifier.size(72.dp).graphicsLayer { alpha = if (s.isEmpty()) 0.5f * k else k; scaleX = 0.7f + 0.3f * k; scaleY = scaleX }
+                .clip(RoundedCornerShape(6.dp)).background(Color(0xFF0E0A1A)).border(1.dp, if (s.isEmpty()) Color(0xFF2C2348) else FxRoxo.copy(alpha = 0.7f), RoundedCornerShape(6.dp)),
+                contentAlignment = Alignment.Center) {
+                if (s.isNotEmpty()) Text(nomeItem, fontSize = 11.sp, lineHeight = 13.sp, color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(4.dp))
+                if (qtd != null) Text("×" + qtd.groupValues[1], fontFamily = FxMono, fontSize = 10.sp, color = FxOuro, modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp))
+            }
+        }
     }
 }

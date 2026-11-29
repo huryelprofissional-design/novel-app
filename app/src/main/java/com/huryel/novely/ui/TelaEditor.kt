@@ -156,6 +156,7 @@ private fun TelaEditorCorpo(capId: Long, nav: NavHostController) {
         }
     }
     var mostrarMapa by remember { mutableStateOf(false) }
+    var mostrarModelos by remember { mutableStateOf(false) }
     var previa by rememberSaveable { mutableStateOf(false) } // Prévia (desenhado como o leitor) × Símbolos (texto cru)
     var menuPrevia by remember { mutableIntStateOf(-1) }
     var recuperar by remember { mutableStateOf<Pair<Long, String>?>(null) } // rascunho de emergência achado ao abrir
@@ -784,6 +785,7 @@ private fun TelaEditorCorpo(capId: Long, nav: NavHostController) {
                         }
                         if (ferrAbertas) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically) {
+                            BotaoFerramenta("✦", p, FontWeight.ExtraBold, cor = p.destaque) { mostrarModelos = true }
                             BotaoFerramenta("@", p, FontWeight.ExtraBold, cor = p.destaque2) { inserir("@", false) }
                             BotaoFerramenta("&", p, FontWeight.ExtraBold, cor = p.destaque) { inserir("&", false) }
                             key(contadorPilhas) {
@@ -832,6 +834,14 @@ private fun TelaEditorCorpo(capId: Long, nav: NavHostController) {
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
     }
 
+    if (mostrarModelos) ModalBottomSheet(onDismissRequest = { mostrarModelos = false }, containerColor = p.fundo,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        PainelModelos(p) { t -> mostrarModelos = false; inserir("
+
+" + t + "
+
+", false) }
+    }
     if (mostrarMapa) ModalBottomSheet(onDismissRequest = { mostrarMapa = false }, containerColor = p.superficie) {
         val m = remember { marcas() }
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {

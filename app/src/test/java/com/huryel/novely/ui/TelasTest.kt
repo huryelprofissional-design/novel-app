@@ -9,6 +9,9 @@ import com.huryel.novely.data.TipoFicha
 import com.huryel.novely.ui.theme.NovelyTheme
 import com.huryel.novely.ui.theme.TemaLeitura
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -71,4 +74,58 @@ class TelasTest {
         foto("leitores") { ConteudoEstatisticas(n, abertoInicial = 2) }
     }
 
+    // ───── efeitos (estado final) ─────
+    private val estiloFx = androidx.compose.ui.text.TextStyle(fontSize = androidx.compose.ui.unit.TextUnit(18f, androidx.compose.ui.unit.TextUnitType.Sp), color = androidx.compose.ui.graphics.Color(0xFFEFE8FF))
+
+    private fun fotoModelos(nome: String, ms: List<com.huryel.novely.data.FxModelos.Modelo>) = foto(nome) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalFxFinal provides true) {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSizeCompat().padding12(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(10f))) {
+                ms.forEach { m ->
+                    androidx.compose.material3.Text(m.nome, color = androidx.compose.ui.graphics.Color(0xFF8D82A8))
+                    usoDoModelo(m.texto)?.let { FxBloco(it, estiloFx) }
+                }
+            }
+        }
+    }
+
+    @Test fun efeitosModelos() {
+        val todos = com.huryel.novely.data.FxModelos.TODOS
+        todos.filter { it.grupo == "RPG e sistema" }.chunked(4).forEachIndexed { i, ms -> fotoModelos("fx_rpg_${i + 1}", ms) }
+        todos.filter { it.grupo != "RPG e sistema" }.groupBy { it.grupo }.values.forEachIndexed { i, ms -> fotoModelos("fx_grupo_${i + 1}", ms.take(5)) }
+    }
+
+    @Test fun efeitosNoLeitor() {
+        val t = listOf(
+            "O chat da transmissão era um caos.",
+            "[live | 327401] visualizações simultâneas",
+            "[chat | fãs: OBRIGADO AKA!!! / AMO VOCÊ! / MEU HERÓI!] ele pegou o celular para uma selfie.",
+            "【Sistema】 Você subiu de nível!",
+            "[Sistema: Missão aceita]",
+            "[Status]
+Nome: Aka
+Nível: 41
+HP 80/100",
+            "— {sussurro: fica quieto} — disse ela.",
+            "{telepatia: calma todos eles…}",
+        ).joinToString("
+
+")
+        val b = montarBlocos(t)
+        val efeitos = b.count { it is Bloco.Efeito }
+        org.junit.Assert.assertEquals(b.joinToString { it::class.simpleName + ":" + it.plano.take(20) }, 6, efeitos)
+        foto("fx_leitor") {
+            androidx.compose.runtime.CompositionLocalProvider(LocalFxFinal provides true) {
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSizeCompat().padding12(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(10f))) {
+                    b.forEach { bl -> if (bl is Bloco.Efeito) FxBloco(bl.uso, estiloFx) else androidx.compose.material3.Text(bl.plano, style = estiloFx) }
+                }
+            }
+        }
+    }
+
+    @Test fun painelDeModelos() {
+        foto("fx_painel_editor") { androidx.compose.runtime.CompositionLocalProvider(LocalFxFinal provides true) { PainelModelos(TemaLeitura.OLED.paleta) {} } }
+    }
 }
+
+private fun androidx.compose.ui.Modifier.fillMaxSizeCompat() = this.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)
+private fun androidx.compose.ui.Modifier.padding12() = this.padding(androidx.compose.ui.unit.Dp(12f))
