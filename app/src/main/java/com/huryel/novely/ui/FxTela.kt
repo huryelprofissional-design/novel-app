@@ -886,6 +886,8 @@ private val RX_PAR = Regex("^([^:]{1,26}):\\s+(.+)$")
 private val RX_STAT = Regex("^([A-ZÇÃÉÍÓÚ]{2,6})\\s+([+−-]?\\d.*)$")
 private val RX_POS = Regex("^(\\d{1,2})[.º°)]\\s+(.+)$")
 private val RX_RANK = Regex("^(Rank|Grau|Classe)\\s+(\\S{1,4})$", RegexOption.IGNORE_CASE)
+/** "Nível 12", "Pontos livres +5", "Ataque +120", "Tamanho +40%" */
+internal val RX_PALAVRA_NUM = Regex("^(\\p{L}[\\p{L} ]{0,22}?)(\\s+)([+−-]?\\d[\\d.,]*%?)$")
 
 internal fun lerLinhaRpg(s0: String): LinhaRpg {
     val s = s0.trim()
@@ -895,6 +897,7 @@ internal fun lerLinhaRpg(s0: String): LinhaRpg {
     RX_PAR.find(s)?.let { return LinhaRpg.Par(it.groupValues[1].trim(), it.groupValues[2].trim()) }
     RX_STAT.find(s)?.let { return LinhaRpg.Par(it.groupValues[1], it.groupValues[2].trim()) }
     RX_RANK.find(s)?.let { return LinhaRpg.Par(it.groupValues[1], it.groupValues[2]) }
+    RX_PALAVRA_NUM.find(s)?.let { return LinhaRpg.Par(it.groupValues[1].trim(), it.groupValues[3]) }
     if (" · " in s) return LinhaRpg.Par(s.substringBefore(" · ").trim(), s.substringAfter(" · ").trim())
     return LinhaRpg.Txt(s)
 }
@@ -1005,7 +1008,7 @@ private fun LinhaPainel(l: LinhaRpg, cor: Color, k: Float) {
     }
 }
 
-private fun fmtNum(v: Float): String = if (v >= 1000) String.format(java.util.Locale("pt", "BR"), "%,d", v.toLong()) else v.toInt().toString()
+private fun fmtNum(v: Float): String = kotlin.math.round(v).toLong().let { if (it >= 1000) String.format(java.util.Locale("pt", "BR"), "%,d", it) else it.toString() }
 
 /** [chefe | Nome | vida de | vida até | extra…] */
 @Composable

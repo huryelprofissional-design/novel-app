@@ -133,6 +133,7 @@ internal fun paraCampo(s: String): CampoForm {
     RXF_POS.find(s)?.let { return CampoForm(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
     RXF_PAR.find(s)?.let { return CampoForm(it.groupValues[1].trim(), it.groupValues[2], it.groupValues[3]) }
     RXF_STAT.find(s)?.let { return CampoForm(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
+    RX_PALAVRA_NUM.find(s)?.let { return CampoForm(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
     if (" · " in s) return CampoForm(s.substringBefore(" · ").trim(), " · ", s.substringAfter(" · ").trim())
     return CampoForm(null, "", s)
 }
