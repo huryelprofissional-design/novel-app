@@ -77,7 +77,7 @@ val LocalFxSilencioso = androidx.compose.runtime.staticCompositionLocalOf { fals
 /** Progresso 0→1 que recomeça quando [vez] muda; parado em 1 com "reduzir animações". */
 @Composable
 private fun progresso(vez: Int, dur: Int): Float {
-    val sem = reduzirAnimacoes() || LocalFxFinal.current
+    val sem = LocalFxFinal.current || reduzirAnimacoes()
     val a = remember(vez) { Animatable(if (sem) 1f else 0f) }
     LaunchedEffect(vez, sem) { if (!sem) a.animateTo(1f, tween(dur, easing = LinearEasing)) }
     return a.value

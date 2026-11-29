@@ -136,7 +136,7 @@ object Fx {
     /** 【Sistema】, ［x］ e **[x]** viram [x]. */
     fun normalizar(l0: String): String {
         var l = l0.replace('【', '[').replace('】', ']').replace('［', '[').replace('］', ']').trim()
-        if ((l.startsWith("**") && l.endsWith("**")) || (l.startsWith("__") && l.endsWith("__"))) {
+        if (l.length >= 5 && ((l.startsWith("**") && l.endsWith("**")) || (l.startsWith("__") && l.endsWith("__")))) {
             val dentro = l.substring(2, l.length - 2).trim()
             if (dentro.startsWith("[") || dentro.startsWith("::")) l = dentro
         }

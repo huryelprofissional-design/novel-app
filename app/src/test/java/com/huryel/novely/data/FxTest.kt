@@ -81,4 +81,16 @@ class FxTest {
             assertNotNull("modelo não reconhecido: ${m.nome} → ${m.texto}", u)
         }
     }
+
+    @Test fun formularioRefazOMesmoTexto() {
+        FxModelos.TODOS.forEach { m ->
+            val f = com.huryel.novely.ui.lerForma(m.texto) ?: return@forEach
+            val t = com.huryel.novely.ui.montarForma(f, f.campos.map { com.huryel.novely.ui.paraCampo(it).texto() })
+            assertEquals("formulário mudou o modelo ${m.nome}", Fx.dividirLinha(m.texto).map { (it as? FxUso)?.campos ?: it }, Fx.dividirLinha(t).map { (it as? FxUso)?.campos ?: it })
+        }
+    }
+
+    @Test fun textoComAsteriscosNaoQuebra() {
+        listOf("***", "**", "__", "____", "**[**", "【", "】", "[", "]", "[]", "[ ]").forEach { Fx.dividirLinha(it); Fx.juntarBlocos(it); Fx.lerLinha(it) }
+    }
 }

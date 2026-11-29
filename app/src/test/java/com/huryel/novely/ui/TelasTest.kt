@@ -117,6 +117,12 @@ class TelasTest {
         }
     }
 
+    @Test fun formularioDeModelo() {
+        val ms = com.huryel.novely.data.FxModelos.TODOS
+        foto("fx_formulario_status") { androidx.compose.runtime.CompositionLocalProvider(LocalFxFinal provides true) { EditarModelo(ms.first { it.nome == "Janela de status" }, TemaLeitura.OLED.paleta, estiloFx, {}, {}) } }
+        foto("fx_formulario_missao") { androidx.compose.runtime.CompositionLocalProvider(LocalFxFinal provides true) { EditarModelo(ms.first { it.nome == "Missão diária" }, TemaLeitura.OLED.paleta, estiloFx, {}, {}) } }
+    }
+
     @Test fun painelDeModelos() {
         foto("fx_painel_editor") { androidx.compose.runtime.CompositionLocalProvider(LocalFxFinal provides true) { PainelModelos(TemaLeitura.OLED.paleta) {} } }
     }
