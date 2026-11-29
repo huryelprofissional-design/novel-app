@@ -4,7 +4,7 @@ atualizado: 2026-11-14
 ---
 # Maestro — prompt de escrita
 
-Versão 5 (2026-11-18): Bíblia no formato fixo do app (# BÍBLIA, # MUNDO, # PERSONAGENS com Sabe/Não sabe/Segredo, # FACÇÕES, # PASSADO, # SEGREDOS, # COMO A HISTÓRIA COMEÇA), seção de personagens e lugares (@ e &), os 165 efeitos novos ([[Efeitos]]) e comandos /efeitos e /biblia. Versão 4 (2026-11-18): sem efeitos de escrita. Versão 3 (2026-11-14): entrevista com opções fixas e +18 escolhido pelo autor, regras de ouro, conteúdo adulto só entre adultos, limite de efeitos por capítulo, Efeitos 2.0 e comandos /efeitos e /checar.
+Versão 6 (2026-11-29): janelas de RPG (atributos, missão diária, item, skill, subiu, dungeon, chefe, classe, registro, grupo, ranking, decisão, patrocínio, condição, evolução, mochila…). Versão 5 (2026-11-18): Bíblia no formato fixo do app (# BÍBLIA, # MUNDO, # PERSONAGENS com Sabe/Não sabe/Segredo, # FACÇÕES, # PASSADO, # SEGREDOS, # COMO A HISTÓRIA COMEÇA), seção de personagens e lugares (@ e &), os 165 efeitos novos ([[Efeitos]]) e comandos /efeitos e /biblia. Versão 4 (2026-11-18): sem efeitos de escrita. Versão 3 (2026-11-14): entrevista com opções fixas e +18 escolhido pelo autor, regras de ouro, conteúdo adulto só entre adultos, limite de efeitos por capítulo, Efeitos 2.0 e comandos /efeitos e /checar.
 
 Prompt que o autor cola numa IA externa (ChatGPT, Gemini, Claude) para escrever a novel já no formato do Novely. **Sempre que um efeito ou regra de formato mudar no app, atualize este prompt** e mande o arquivo ao autor.
 
@@ -121,6 +121,7 @@ Regras de uso:
 - [chat]: cada campo é "Nome: mensagem"; as mensagens do celular de quem narra usam "eu:".
 - Cena forte: antes de sexo explícito ou gore pesado, coloque [alerta | +18 · cena adulta] ou [alerta | Violência forte].
 - O efeito não substitui a prosa: a cena continua escrita normalmente em volta dele.
+- Janela de sistema com várias linhas: tudo dentro de um [ ] só, campos com |. Nunca use 【 】 nem negrito em volta.
 - Efeito de linha fica SOZINHO na linha: nada antes nem depois do [ ] ou do ::. Campos sempre separados por | (nunca por / ou vírgula).
   Errado: [live | 327401] visualizações simultâneas   Certo: [live | 327401 | visualizações simultâneas]
   Errado: [chat | fãs: A / B] ele pegou o celular.   Certo: [chat | fãs: A | fãs: B] e, na linha seguinte, o resto da prosa.
@@ -150,6 +151,17 @@ Sistema e status
   [inventário | a | b]   itens em quadros                  [recompensa | texto]   chuva de moedas
   [penalidade | texto]   castigo do sistema                [xp | 850]             experiência subindo
   [mana | 80 | 5]        barra de mana                     [título | Nome do título] carimbo do título
+Janelas de RPG (cada campo vira uma linha; o app entende sozinho "HP 80/100" = barra, "[ ] tarefa" / "[x] tarefa" = caixa, "Rótulo: valor" = par, "FOR +2" = atributo, "1. Nome" = pódio, "Raridade: Lendário" ou "Rank: S" = cor da raridade)
+  [atributos | Nome | Nível 12 | Classe: Espadachim | HP 80/100 | MP 30/50 | FOR 40 | AGI 33 | Pontos livres: 5]   janela de status completa
+  [missão diária | [ ] 100 flexões | [x] 10 km de corrida | Recompensa: … | Penalidade: …]
+  [item | Nome do item | Raridade: Lendário | Ataque +120 | descrição]      [skill | Nome | Rank: A | Custo: 50 MP | Recarga: 30 s | descrição]
+  [subiu | Nível 12 → 13 | FOR +2 | AGI +1]                                [dungeon | Nome | Rank B | Tempo limite: 1 h]
+  [chefe | Nome | 100 | 37 | Fase 2: …]   barra de vida do chefe          [classe | Nome da classe | Raridade: Oculta | descrição]
+  [conquista | Nome | +100 XP]            [registro | Você matou um Goblin. | +10 XP | Item obtido: Adaga]   mensagens empilhando
+  [grupo | Kang: HP 90/100 | Hana: HP 40/100]                              [ranking | 1. Nome | 2. Nome | 3. Nome]
+  [decisão | Aceitar | Recusar]           [patrocínio | Constelação | 1.000 moedas | "fala"]   [condição | Envenenado | −5 HP por segundo | Duração: 30 s]
+  [evolução | Goblin → Hobgoblin | FOR +20]   [mochila | Espada | Poção x3 | Mapa]   [recompensas | 500 XP | 1.200 moedas | Item: …]
+  [tutorial | dica | dica]   [guilda | Nome | Mestre: … | Membros: 42 | Rank: A]   [dungeon concluída | Tempo: 41 min | Nota: S]   [morte do jogador | Causa: … | Renascer em: 10 s]
 Luta
   {corte: texto}         lâmina parte a frase              {técnica: NOME}        nome do golpe chegando enorme
   {quebra: texto}        rachadura (osso, objeto)          ::desmaio texto        tela fecha no preto

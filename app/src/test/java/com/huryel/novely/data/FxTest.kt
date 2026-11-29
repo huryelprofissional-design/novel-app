@@ -64,25 +64,15 @@ class FxTest {
     }
 
     @Test fun janelaEmVariasLinhas() {
-        val t = "Ele abriu os olhos.
-
-[Sistema]
-Missão aceita.
-Recompensa: 500 XP
-
-Ele sorriu."
+        val t = "Ele abriu os olhos.\n\n[Sistema]\nMissão aceita.\nRecompensa: 500 XP\n\nEle sorriu."
         val j = Fx.juntarBlocos(t)
         assertEquals(t.lines().size, j.lines().size)
         val u = j.lines().firstNotNullOf { Fx.lerLinha(it) }
         assertEquals(listOf("Missão aceita.", "Recompensa: 500 XP"), u.campos)
-        val aberta = Fx.juntarBlocos("[status | Kang
-HP 80/100
-FOR 40]")
+        val aberta = Fx.juntarBlocos("[status | Kang\nHP 80/100\nFOR 40]")
         assertEquals(listOf("Kang", "HP 80/100", "FOR 40"), Fx.lerLinha(aberta.lines().first())!!.campos)
         // texto comum com colchete não vira janela
-        assertEquals("[nota]
-Ele riu.", Fx.juntarBlocos("[nota]
-Ele riu."))
+        assertEquals("[nota]\nEle riu.", Fx.juntarBlocos("[nota]\nEle riu."))
     }
 
     @Test fun todosOsModelosSaoEntendidos() {

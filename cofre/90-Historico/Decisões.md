@@ -7,6 +7,7 @@ Decisões aprovadas pelo autor (mais novas primeiro). As do começo do projeto e
 
 | Data | Decisão |
 |---|---|
+| 2026-11-29 | Efeitos: o leitor aceita os jeitos que a IA escreve (【】, `[x: …]`, janela em várias linhas) em vez de exigir o formato exato; janelas de RPG entendem as linhas sozinhas (barra, caixa, par, pódio, raridade); modelos editáveis no editor (✦). |
 | 2026-11-20 | Leitor Luar: falas com **fio ametista** à esquerda (D1) e narração em cinza calmo `#B9B2C9`; travessão sem cor. Página: https://claude.ai/artifact/WTCqpUB8KW3TWavTwYeFX9 |
 | 2026-11-18 | **Efeitos novos, do zero**: o autor escolheu 165 de 350 (página de seleção). Escrita única: `{nome: texto}`, `[nome &#124; campos]`, `::nome`. Só celular. Maestro v5 usa a Bíblia no formato fixo do app. Ver [[Efeitos]]. |
 | 2026-11-18 | **Efeitos de escrita removidos** do app inteiro (símbolos curtos, efeitos de cena, Mega Pack e Efeitos 2.0), como se nunca existissem. Os símbolos dos capítulos foram limpos uma vez (versão de antes no Histórico) e textos de outras pessoas são limpos na hora de ler (`data/Limpeza.kt`, `web/limpeza.js`). Negrito, itálico, troca de cena, subtítulo # e @/& continuam. |

@@ -101,15 +101,10 @@ class TelasTest {
             "[chat | fãs: OBRIGADO AKA!!! / AMO VOCÊ! / MEU HERÓI!] ele pegou o celular para uma selfie.",
             "【Sistema】 Você subiu de nível!",
             "[Sistema: Missão aceita]",
-            "[Status]
-Nome: Aka
-Nível: 41
-HP 80/100",
+            "[Status]\nNome: Aka\nNível: 41\nHP 80/100",
             "— {sussurro: fica quieto} — disse ela.",
             "{telepatia: calma todos eles…}",
-        ).joinToString("
-
-")
+        ).joinToString("\n\n")
         val b = montarBlocos(t)
         val efeitos = b.count { it is Bloco.Efeito }
         org.junit.Assert.assertEquals(b.joinToString { it::class.simpleName + ":" + it.plano.take(20) }, 6, efeitos)

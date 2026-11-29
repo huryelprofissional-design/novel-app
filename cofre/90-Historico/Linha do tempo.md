@@ -6,6 +6,9 @@ gerado: 2026-11-14
 
 Gerada do `git log` (mais novo primeiro). Para ver detalhes: `git log --stat`.
 
+## 2026-11-29
+- Janelas de RPG, modelos de efeito no editor (✦) e leitor tolerante aos jeitos da IA
+
 ## 2026-11-20
 - Efeitos lidos também no meio da linha; falas com fio ametista
 

@@ -836,11 +836,7 @@ private fun TelaEditorCorpo(capId: Long, nav: NavHostController) {
 
     if (mostrarModelos) ModalBottomSheet(onDismissRequest = { mostrarModelos = false }, containerColor = p.fundo,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        PainelModelos(p) { t -> mostrarModelos = false; inserir("
-
-" + t + "
-
-", false) }
+        PainelModelos(p) { t -> mostrarModelos = false; inserir("\n\n" + t + "\n\n", false) }
     }
     if (mostrarMapa) ModalBottomSheet(onDismissRequest = { mostrarMapa = false }, containerColor = p.superficie) {
         val m = remember { marcas() }

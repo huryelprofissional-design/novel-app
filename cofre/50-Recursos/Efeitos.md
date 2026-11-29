@@ -16,6 +16,13 @@ Os efeitos antigos foram removidos em 2026-11-18 (ver [[Decisões]]). No mesmo d
 
 - Desde 2026-11-20 o leitor também acha `[nome | …]` no meio da linha (texto antes/depois vira parágrafo; num contador, texto curto depois vira rótulo) e separa o chat por " / ".
 
+## Janelas de RPG e modelos (2026-11-29)
+- 22 janelas novas de RPG/sistema (`FxTipo.PAINEL`, `CHEFE`, `LOG`, `SLOTS`). Cada campo vira uma linha que o app entende sozinho: "HP 80/100" = barra, "[x] tarefa" = caixa, "Rótulo: valor" = par, "FOR +2" = atributo verde, "1. Nome" = pódio, "Raridade: Lendário"/"Rank: S" = cor da raridade.
+- `[sistema]`, `[alerta]`, `[status]` etc. com várias linhas assim também viram painel.
+- **Editor:** botão ✦ na barra de ferramentas abre os modelos (`data/FxModelos.kt`, mais de 180, por grupo, com busca). Toque num modelo → edita os campos com prévia ao vivo → "Inserir no texto". Ao criar efeito novo, pôr um modelo lá (o teste `todosOsModelosSaoEntendidos` confere).
+- **Leitor tolerante** (porque a IA escreve de vários jeitos): 【Sistema】 e ［］ viram [ ]; `**[x]**` perde o negrito; `[Sistema: texto]` vale como `[Sistema | texto]`; `[Sistema] texto` põe o texto na janela; janela em várias linhas (`[Sistema]` e as linhas de baixo sem linha em branco, ou `[status | …` fechando `]` linhas depois) vira uma só (`Fx.juntarBlocos`). Apelidos: notificação, mensagem, janela, aviso, quest.
+- Fotos das telas no CI: `TelasTest.efeitosModelos`, `efeitosNoLeitor`, `painelDeModelos` (branch `telas`).
+
 ## Código
 - `data/Fx.kt`: catálogo (`Fx.CATALOGO`: nome → tipo + modo + rótulo), leitura da linha (`Fx.lerLinha`), texto para o Ouvir e buscas (`Fx.plano`), texto sem efeitos para resumos (`Fx.textoSimples`).
 - `ui/FxTela.kt`: `FxBloco` desenha cada tipo (37 tipos: letras, frase, janela, ficha, contador, barra, chat, carimbo, partículas…). Toque no efeito repete. Com "reduzir animações" aparece já pronto.
