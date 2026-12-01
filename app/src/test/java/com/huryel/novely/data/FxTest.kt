@@ -8,13 +8,13 @@ import org.junit.Test
 class FxTest {
     @Test fun blocoComCampos() {
         val u = Fx.lerLinha("[Sistema | Missão aceita.]")!!
-        assertEquals(FxTipo.JANELA, u.def.tipo)
+        assertEquals(FxTipo.SISTEMA, u.def.tipo)
         assertEquals(listOf("Missão aceita."), u.campos)
     }
 
     @Test fun nomeComAcentoEEspaco() {
         assertEquals(FxTipo.PULSO, Fx.lerLinha("[pulso parado | ele parou]")!!.def.tipo)
-        assertEquals(FxTipo.JANELA, Fx.lerLinha("[missão | Sobreviva | 500 XP]")!!.def.tipo)
+        assertEquals(FxTipo.SISTEMA, Fx.lerLinha("[missão | Sobreviva | 500 XP]")!!.def.tipo)
     }
 
     @Test fun linhaInteiraComFala() {
@@ -59,8 +59,8 @@ class FxTest {
         // 【Sistema】 texto, [Sistema: texto], **[x]**
         assertEquals(listOf("Você subiu de nível!"), (Fx.dividirLinha("【Sistema】 Você subiu de nível!").single() as FxUso).campos)
         assertEquals(listOf("Missão aceita"), Fx.lerLinha("[Sistema: Missão aceita]")!!.campos)
-        assertEquals(FxTipo.JANELA, Fx.lerLinha("**[ALERTA | Veneno]**")!!.def.tipo)
-        assertEquals(FxTipo.JANELA, Fx.lerLinha("[Notificação | Nova mensagem]")!!.def.tipo)
+        assertEquals(FxTipo.SISTEMA, Fx.lerLinha("**[ALERTA | Veneno]**")!!.def.tipo)
+        assertEquals(FxTipo.SISTEMA, Fx.lerLinha("[Notificação | Nova mensagem]")!!.def.tipo)
     }
 
     @Test fun janelaEmVariasLinhas() {
