@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.huryel.novely.data.Fx
+import com.huryel.novely.ui.theme.LocalPaleta
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
