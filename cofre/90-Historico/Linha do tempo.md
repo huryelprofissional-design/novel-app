@@ -6,6 +6,9 @@ gerado: 2026-11-14
 
 Gerada do `git log` (mais novo primeiro). Para ver detalhes: `git log --stat`.
 
+## 2026-12-01
+- Janelas de sistema no design do autor (20 tipos, cor mudável) e correções de quadros, janela gigante e zoom
+
 ## 2026-11-29
 - Janelas de RPG, modelos de efeito no editor (✦) e leitor tolerante aos jeitos da IA
 
