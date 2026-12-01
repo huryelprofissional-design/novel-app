@@ -125,7 +125,7 @@ Regras de uso (USE MUITO):
   Personagem importante entra → [entra | Nome | título]. Morte → [morte | …] ou [pulso parado | …].
 - Varie: não repita o mesmo efeito animado de voz/luta no mesmo capítulo. As janelas de sistema podem e devem voltar sempre que o Sistema agir.
 - Nunca dois efeitos colados sem pelo menos uma frase de prosa entre eles; o efeito acompanha a prosa, não a substitui.
-- Efeito de linha fica SOZINHO na linha, com linha em branco antes e depois: nada antes nem depois do [ ] ou do ::. Campos sempre separados por | (nunca por /, vírgula ou ·).
+- Efeito de linha fica SOZINHO na linha, com linha em branco antes e depois: nada antes nem depois do [ ] ou do ::. Campos sempre separados por | (nunca por /, vírgula ou ·; o · só serve dentro de um campo, como em loja, recompensas, habilidades e condição).
   Errado: [live | 327401] visualizações simultâneas   Certo: [live | 327401 | visualizações simultâneas]
   Errado: [chat | fãs: A / B] ele pegou o celular.   Certo: [chat | fãs: A | fãs: B] e, na linha seguinte, o resto da prosa.
   Errado: [missão | Rank: E · Recompensa: 3 pratas · Contato: Orla]   Certo: [missão | Caçar javalis | Rank: E | Recompensa: 3 moedas de prata | Contato: Orla]
