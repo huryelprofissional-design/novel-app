@@ -284,10 +284,12 @@ internal fun MolduraSis(c: CoresSis, titulo: String?, vez: Int, perigo: Boolean 
     val t = progresso(vez, 450)
     val abre = suave(t)
     val brilho = brilhoSistemaLigado()
-    val inf = rememberInfiniteTransition(label = "sis")
-    val volta = inf.animateFloat(0f, 1f, infiniteRepeatable(tween(if (perigo) 2200 else 5000, easing = LinearEasing)), label = "volta")
-    val varre = inf.animateFloat(-0.45f, 1.6f, infiniteRepeatable(tween(7000, easing = LinearEasing)), label = "varre")
-    val cantos = inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1500), RepeatMode.Reverse), label = "cantos")
+    // animações sem fim só com o brilho ligado (desligado, nada fica pedindo quadro)
+    val parado = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val inf = if (brilho) rememberInfiniteTransition(label = "sis") else null
+    val volta = inf?.animateFloat(0f, 1f, infiniteRepeatable(tween(if (perigo) 2200 else 5000, easing = LinearEasing)), label = "volta") ?: parado
+    val varre = inf?.animateFloat(-0.45f, 1.6f, infiniteRepeatable(tween(7000, easing = LinearEasing)), label = "varre") ?: parado
+    val cantos = inf?.animateFloat(0f, 1f, infiniteRepeatable(tween(1500), RepeatMode.Reverse), label = "cantos") ?: parado
     Column(Modifier.fillMaxWidth(0.96f).widthIn(max = 440.dp)
         .graphicsLayer { scaleY = 0.03f + 0.97f * abre; scaleX = 0.3f + 0.7f * fase(abre, 0f, 0.45f); alpha = fase(t, 0f, 0.15f) }
         .shadow(16.dp, Moldura, ambientColor = c.ac, spotColor = c.ac)
