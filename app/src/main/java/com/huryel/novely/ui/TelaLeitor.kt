@@ -1337,6 +1337,7 @@ fun AjustesLeitura() {
         LinhaInterruptor("Destacar falas de personagens", falas) { prefs.destacarFalas.definir(it) }
         val nomes by prefs.destacarNomes.estado.collectAsState()
         LinhaInterruptor("Destacar nomes das fichas (toque abre)", nomes) { prefs.destacarNomes.definir(it) }
+        AjusteJanelasSistema()
         LinhaInterruptor("Manter tela ligada lendo", ligada) { prefs.telaLigada.definir(it) }
         val noite by prefs.noiteProfunda.estado.collectAsState()
         val capit by prefs.capitular.estado.collectAsState()

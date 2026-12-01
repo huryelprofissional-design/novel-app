@@ -66,8 +66,8 @@ private val FxCiano = Color(0xFF7FE3FF)
 private val FxVerde = Color(0xFF4DFF9A)
 private val FxMono = FontFamily.Monospace
 
-private fun fase(t: Float, a: Float, b: Float) = ((t - a) / (b - a)).coerceIn(0f, 1f)
-private fun suave(x: Float) = 1f - (1f - x) * (1f - x) * (1f - x)
+internal fun fase(t: Float, a: Float, b: Float) = ((t - a) / (b - a)).coerceIn(0f, 1f)
+internal fun suave(x: Float) = 1f - (1f - x) * (1f - x) * (1f - x)
 
 /** true = efeitos já no fim, sem animar (fotos de teste). */
 val LocalFxFinal = androidx.compose.runtime.staticCompositionLocalOf { false }
@@ -76,7 +76,7 @@ val LocalFxSilencioso = androidx.compose.runtime.staticCompositionLocalOf { fals
 
 /** Progresso 0→1 que recomeça quando [vez] muda; parado em 1 com "reduzir animações". */
 @Composable
-private fun progresso(vez: Int, dur: Int): Float {
+internal fun progresso(vez: Int, dur: Int): Float {
     val sem = LocalFxFinal.current || reduzirAnimacoes()
     val a = remember(vez) { Animatable(if (sem) 1f else 0f) }
     LaunchedEffect(vez, sem) { if (!sem) a.animateTo(1f, tween(dur, easing = LinearEasing)) }
@@ -92,7 +92,7 @@ private fun vibrar(ctx: android.content.Context, padrao: LongArray) {
 }
 
 private fun cs(u: FxUso): List<String> = u.campos.ifEmpty { u.def.padrao.split('|').filter { it.isNotBlank() } }
-private fun num(s: String?, pad: Float) = s?.replace(".", "")?.replace(",", ".")?.filter { it.isDigit() || it == '.' || it == '-' }?.toFloatOrNull() ?: pad
+internal fun num(s: String?, pad: Float) = s?.replace(".", "")?.replace(",", ".")?.filter { it.isDigit() || it == '.' || it == '-' }?.toFloatOrNull() ?: pad
 
 /** Estilo de um {nome: texto} no meio da frase (sem animação). */
 fun estiloFxInline(nome: String): androidx.compose.ui.text.SpanStyle {
@@ -152,6 +152,7 @@ fun FxBloco(u: FxUso, estilo: TextStyle, modifier: Modifier = Modifier) {
             when (u.def.tipo) { FxTipo.FICHA -> if (u.def.modo == "vermelho") "FERIDA" else "STATUS"; FxTipo.CONQUISTA -> u.def.rotulo.uppercase(); else -> u.def.rotulo }, campos, vez)
         else when (u.def.tipo) {
             FxTipo.PAINEL -> FxPainel(u.def.modo, u.def.rotulo, campos, vez)
+            FxTipo.SISTEMA -> FxSistema(u.def.modo, u.def.rotulo, campos, vez)
             FxTipo.CHEFE -> FxChefe(campos, vez)
             FxTipo.LOG -> FxLog(campos, vez)
             FxTipo.SLOTS -> FxSlots(campos, vez)
@@ -305,7 +306,7 @@ private fun FxFrase(texto: String, modo: String, base: TextStyle, vez: Int) {
                 "coracao", "batida" -> { val c = (t * 4) % 1f; scaleX = 1 + 0.35f * maxOf(0f, sin(c * pi * 4).let { if (c < 0.45f) it else 0f }); scaleY = scaleX }
                 "furia" -> if (t < 0.9f) translationX = sin(t * 160) * 4.dp.toPx()
                 "raiva" -> { val m = abs(sin(t * 10 * pi)); scaleX = 1 + 0.04f * m; scaleY = scaleX }
-                "zoom" -> { val k = suave(fase(t, 0.1f, 0.45f)); scaleX = 1 + 0.6f * k; scaleY = scaleX }
+                "zoom" -> { val k = suave(fase(t, 0.1f, 0.45f)); scaleX = if (texto.length <= 14) 1 + 0.6f * k else 1 + 0.12f * sin(k * pi); scaleY = scaleX }
                 "lento", "epigrafe" -> alpha = e
                 "aurora" -> alpha = fase(t, 0f, 0.3f)
                 "respirar" -> { val m = sin(t * 2 * pi).let { it * it }; scaleX = 1 + 0.06f * m; scaleY = scaleX; alpha = 1 - 0.25f * m }
@@ -609,6 +610,17 @@ private fun FxConquista(rotulo: String, nome: String, vez: Int) {
 @Composable
 private fun FxQuadros(itens: List<String>, vez: Int) {
     val t = progresso(vez, 400 + itens.size * 400)
+    if (itens.size > 4 || itens.any { it.length > 18 }) {
+        Column(Modifier.fillMaxWidth(0.94f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            itens.forEachIndexed { i, s ->
+                val k = fase(t, i * 0.9f / itens.size, i * 0.9f / itens.size + 0.25f)
+                Text(s, fontSize = 15.sp, lineHeight = 21.sp, color = FxCreme,
+                    modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = k; translationX = (1 - suave(k)) * -30.dp.toPx() }
+                        .border(2.dp, FxCreme).background(Color(0xFF0E0A1A)).padding(horizontal = 12.dp, vertical = 10.dp))
+            }
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
         itens.forEachIndexed { i, s ->
             val k = fase(t, i * 0.9f / itens.size, i * 0.9f / itens.size + 0.25f)
@@ -992,8 +1004,9 @@ private fun LinhaPainel(l: LinhaRpg, cor: Color, k: Float) {
             }
         }
         is LinhaRpg.Par -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(l.rot.uppercase(), fontFamily = FxMono, fontSize = 11.sp, letterSpacing = 1.sp, color = FxSuave, modifier = Modifier.weight(1f))
-            Text(l.valor, fontFamily = FxMono, fontSize = 13.sp, color = corValor(l.valor, cor), textAlign = TextAlign.End,
+            Text(l.rot.uppercase(), fontFamily = FxMono, fontSize = 11.sp, letterSpacing = 1.sp, color = FxSuave, modifier = Modifier.widthIn(max = 170.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(l.valor, fontFamily = FxMono, fontSize = 13.sp, color = corValor(l.valor, cor), textAlign = TextAlign.End, modifier = Modifier.weight(1f),
                 style = TextStyle(shadow = corRaridade(l.valor)?.let { Shadow(it.copy(alpha = 0.7f), blurRadius = 10f) }))
         }
         is LinhaRpg.Pos -> Row(verticalAlignment = Alignment.CenterVertically) {

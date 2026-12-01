@@ -16,6 +16,8 @@ enum class FxTipo {
     GOTAS, RELOGIO, PARTICULAS, TINTA, VINHETA, RESPIRO, ONDAS, PAUSA,
     /** janelas de RPG com linhas que se entendem sozinhas (barras "HP 80/100", "[x] tarefa", "Rótulo: valor", "1. Nome") */
     PAINEL, CHEFE, LOG, SLOTS,
+    /** janelas de sistema no design do autor (ui/FxSistema.kt); modo = tipo da janela */
+    SISTEMA,
 }
 
 /** modo = variação dentro do tipo; rotulo = título fixo (janela, barra, contador…); padrao = texto quando o autor não escreve nada. */
@@ -120,6 +122,25 @@ object Fx {
         "notificacao" to FxDef(FxTipo.JANELA, "azul", "SISTEMA"), "mensagem" to FxDef(FxTipo.JANELA, "azul", "SISTEMA"),
         "janela" to FxDef(FxTipo.JANELA, "azul", "SISTEMA"), "aviso" to FxDef(FxTipo.JANELA, "vermelho", "PERIGO"),
         "quest" to FxDef(FxTipo.JANELA, "azul", "MISSÃO"),
+        // Janelas de sistema (design do autor, 2026-12-01): substituem as versões de cima com o mesmo nome
+        "sistema" to FxDef(FxTipo.SISTEMA, "janela", "SISTEMA"), "janela" to FxDef(FxTipo.SISTEMA, "janela", "SISTEMA"), "mensagem" to FxDef(FxTipo.SISTEMA, "janela", "SISTEMA"),
+        "status" to FxDef(FxTipo.SISTEMA, "status", "STATUS"), "atributos" to FxDef(FxTipo.SISTEMA, "status", "STATUS"), "janela de status" to FxDef(FxTipo.SISTEMA, "status", "STATUS"),
+        "alerta" to FxDef(FxTipo.SISTEMA, "alerta", "AVISO"), "aviso" to FxDef(FxTipo.SISTEMA, "alerta", "AVISO"), "penalidade" to FxDef(FxTipo.SISTEMA, "alerta", "PENALIDADE"),
+        "morte do jogador" to FxDef(FxTipo.SISTEMA, "alerta", "VOCÊ MORREU"), "missao" to FxDef(FxTipo.SISTEMA, "missao", "MISSÃO"), "quest" to FxDef(FxTipo.SISTEMA, "missao", "MISSÃO"),
+        "missao de emergencia" to FxDef(FxTipo.SISTEMA, "missao", "MISSÃO DE EMERGÊNCIA"), "missao diaria" to FxDef(FxTipo.SISTEMA, "missao", "MISSÃO DIÁRIA"), "quest diaria" to FxDef(FxTipo.SISTEMA, "missao", "MISSÃO DIÁRIA"),
+        "habilidade" to FxDef(FxTipo.SISTEMA, "skill", "NOVA HABILIDADE"), "skill" to FxDef(FxTipo.SISTEMA, "skill", "NOVA HABILIDADE"), "nova habilidade" to FxDef(FxTipo.SISTEMA, "skill", "NOVA HABILIDADE"),
+        "classe" to FxDef(FxTipo.SISTEMA, "skill", "CLASSE NOVA"), "subiu" to FxDef(FxTipo.SISTEMA, "levelup", "LEVEL UP"), "level up" to FxDef(FxTipo.SISTEMA, "levelup", "LEVEL UP"),
+        "notificacao" to FxDef(FxTipo.SISTEMA, "toast", ""), "item" to FxDef(FxTipo.SISTEMA, "item", "ITEM OBTIDO"), "titulo" to FxDef(FxTipo.SISTEMA, "titulo", "TÍTULO ADQUIRIDO"),
+        "caixa" to FxDef(FxTipo.SISTEMA, "caixa", "CAIXA MISTERIOSA"), "caixa misteriosa" to FxDef(FxTipo.SISTEMA, "caixa", "CAIXA MISTERIOSA"), "caixas" to FxDef(FxTipo.SISTEMA, "caixas", "CAIXAS"),
+        "recompensas" to FxDef(FxTipo.SISTEMA, "recompensas", "RECOMPENSAS OBTIDAS"), "escolha de recompensa" to FxDef(FxTipo.SISTEMA, "escolha", "ESCOLHA UMA RECOMPENSA"), "inventario" to FxDef(FxTipo.SISTEMA, "inventario", "INVENTÁRIO"),
+        "mochila" to FxDef(FxTipo.SISTEMA, "inventario", "INVENTÁRIO"), "loja" to FxDef(FxTipo.SISTEMA, "loja", "LOJA DO SISTEMA"), "habilidades" to FxDef(FxTipo.SISTEMA, "habilidades", "HABILIDADES"),
+        "evolucao" to FxDef(FxTipo.SISTEMA, "evolucao", "EVOLUÇÃO DE CLASSE"), "evolucao de classe" to FxDef(FxTipo.SISTEMA, "evolucao", "EVOLUÇÃO DE CLASSE"), "condicao" to FxDef(FxTipo.SISTEMA, "condicao", "ESTADO ANORMAL"),
+        "estado anormal" to FxDef(FxTipo.SISTEMA, "condicao", "ESTADO ANORMAL"), "conquista" to FxDef(FxTipo.SISTEMA, "conquista", "CONQUISTA DESBLOQUEADA"), "reino" to FxDef(FxTipo.SISTEMA, "conquista", "AVANÇO DE REINO"),
+        "constelacao" to FxDef(FxTipo.SISTEMA, "mensagem", "MENSAGEM"), "patrocinio" to FxDef(FxTipo.SISTEMA, "mensagem", "PATROCÍNIO"), "dungeon" to FxDef(FxTipo.SISTEMA, "portal", "PORTAL DETECTADO"),
+        "masmorra" to FxDef(FxTipo.SISTEMA, "portal", "PORTAL DETECTADO"), "portal detectado" to FxDef(FxTipo.SISTEMA, "portal", "PORTAL DETECTADO"), "decisao" to FxDef(FxTipo.SISTEMA, "decisao", "ESCOLHA DO SISTEMA"),
+        "grupo" to FxDef(FxTipo.SISTEMA, "janela", "GRUPO"), "ranking" to FxDef(FxTipo.SISTEMA, "janela", "RANKING"), "tutorial" to FxDef(FxTipo.SISTEMA, "janela", "TUTORIAL"),
+        "guilda" to FxDef(FxTipo.SISTEMA, "janela+nome", "GUILDA"), "dungeon concluida" to FxDef(FxTipo.SISTEMA, "janela", "DUNGEON CONCLUÍDA"), "registro" to FxDef(FxTipo.SISTEMA, "janela", "REGISTRO"),
+        "log" to FxDef(FxTipo.SISTEMA, "janela", "REGISTRO"), "hud" to FxDef(FxTipo.SISTEMA, "janela", "HUD"),
     )
 
     fun def(nome: String): FxDef? = CATALOGO[chave(nome)]
@@ -242,7 +263,7 @@ object Fx {
         val cs = u.campos.ifEmpty { u.def.padrao.split('|').filter { it.isNotBlank() } }
         return when (u.def.tipo) {
             FxTipo.TRADUZ, FxTipo.CORRIGE -> cs.lastOrNull().orEmpty()
-            FxTipo.JANELA, FxTipo.PAINEL -> (listOf(u.def.rotulo) + cs).joinToString(". ")
+            FxTipo.JANELA, FxTipo.PAINEL, FxTipo.SISTEMA -> (listOf(u.def.rotulo).filter { it.isNotBlank() } + cs).joinToString(". ")
             FxTipo.CHEFE -> cs.firstOrNull().orEmpty()
             FxTipo.SELO -> u.def.rotulo + cs.joinToString(" ")
             FxTipo.CHAT -> cs.joinToString(". ") { it.substringAfter(':').trim() }

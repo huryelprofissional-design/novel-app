@@ -90,8 +90,8 @@ class TelasTest {
 
     @Test fun efeitosModelos() {
         val todos = com.huryel.novely.data.FxModelos.TODOS
-        todos.filter { it.grupo == "RPG e sistema" }.chunked(4).forEachIndexed { i, ms -> fotoModelos("fx_rpg_${i + 1}", ms) }
-        todos.filter { it.grupo != "RPG e sistema" }.groupBy { it.grupo }.values.forEachIndexed { i, ms -> fotoModelos("fx_grupo_${i + 1}", ms.take(5)) }
+        todos.filter { it.grupo == "Janelas de sistema" }.chunked(2).forEachIndexed { i, ms -> fotoModelos("fx_sis_${i + 1}", ms) }
+        todos.filter { it.grupo != "Janelas de sistema" }.groupBy { it.grupo }.values.forEachIndexed { i, ms -> fotoModelos("fx_grupo_${i + 1}", ms.take(5)) }
     }
 
     @Test fun efeitosNoLeitor() {
@@ -112,6 +112,24 @@ class TelasTest {
             androidx.compose.runtime.CompositionLocalProvider(LocalFxFinal provides true) {
                 androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSizeCompat().padding12(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(10f))) {
                     b.forEach { bl -> if (bl is Bloco.Efeito) FxBloco(bl.uso, estiloFx) else androidx.compose.material3.Text(bl.plano, style = estiloFx) }
+                }
+            }
+        }
+    }
+
+    /** Os três erros vistos no celular (2026-12-01): quadros em pé, janela gigante e frase fora da tela. */
+    @Test fun correcoesDoAparelho() {
+        val t = listOf(
+            "[plano | Escola: todo mundo aprende a ler a tábua | Regras escritas: parar e contar em cada andar | Grupos de doze: com intendente, curandeira, batedor | Ferraria própria: armadura de casca, seda]",
+            "[missão | Rank: E · Recompensa: 3 moedas de prata · A guilda compra as carcaças · Contato: Orla]",
+            "{zoom: Um corte em forma de V. Na orelha esquerda.}",
+        ).joinToString("\n\n")
+        val b = montarBlocos(t)
+        org.junit.Assert.assertEquals(3, b.count { it is Bloco.Efeito })
+        foto("fx_correcoes") {
+            androidx.compose.runtime.CompositionLocalProvider(LocalFxFinal provides true) {
+                androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxSizeCompat().padding12(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(10f))) {
+                    b.forEach { bl -> if (bl is Bloco.Efeito) FxBloco(bl.uso, estiloFx) }
                 }
             }
         }

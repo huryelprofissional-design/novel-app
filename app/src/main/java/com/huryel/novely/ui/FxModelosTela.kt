@@ -144,6 +144,7 @@ internal fun dicaCampo(nomeFx: String, i: Int, total: Int): String {
     val nome = "nome" in d.modo.split('+')
     return when (d.tipo) {
         com.huryel.novely.data.FxTipo.PAINEL -> if (nome && i == 0) "Nome" else "Linha"
+        com.huryel.novely.data.FxTipo.SISTEMA -> if (i == 0) "Primeira linha (nome ou texto)" else "Linha"
         com.huryel.novely.data.FxTipo.CHEFE -> listOf("Nome do chefe", "Vida antes (%)", "Vida depois (%)").getOrElse(i) { "Fala ou fase" }
         com.huryel.novely.data.FxTipo.BARRA -> (if (total >= 3) listOf("Nome", "De (0 a 100)", "Até (0 a 100)") else listOf("De (0 a 100)", "Até (0 a 100)")).getOrElse(i) { "Campo ${i + 1}" }
         com.huryel.novely.data.FxTipo.CONTAR -> when (d.modo) { "par" -> listOf("De", "Até", "Rótulo"); "desce" -> listOf("Começa em"); "dias" -> listOf("Quantos dias"); else -> listOf("Número", "Rótulo") }.getOrElse(i) { "Campo ${i + 1}" }
@@ -167,7 +168,7 @@ internal fun dicaCampo(nomeFx: String, i: Int, total: Int): String {
 
 private val ACEITA_LINHAS = setOf(com.huryel.novely.data.FxTipo.PAINEL, com.huryel.novely.data.FxTipo.JANELA, com.huryel.novely.data.FxTipo.CHAT,
     com.huryel.novely.data.FxTipo.QUADROS, com.huryel.novely.data.FxTipo.MULTIDAO, com.huryel.novely.data.FxTipo.TERMINAL, com.huryel.novely.data.FxTipo.CREDITOS,
-    com.huryel.novely.data.FxTipo.LOG, com.huryel.novely.data.FxTipo.SLOTS, com.huryel.novely.data.FxTipo.FICHA, com.huryel.novely.data.FxTipo.CHEFE)
+    com.huryel.novely.data.FxTipo.LOG, com.huryel.novely.data.FxTipo.SLOTS, com.huryel.novely.data.FxTipo.FICHA, com.huryel.novely.data.FxTipo.CHEFE, com.huryel.novely.data.FxTipo.SISTEMA)
 
 @Composable
 internal fun EditarModelo(m: FxModelos.Modelo, p: Paleta, estilo: TextStyle, voltar: () -> Unit, aoInserir: (String) -> Unit) {
@@ -198,7 +199,7 @@ internal fun EditarModelo(m: FxModelos.Modelo, p: Paleta, estilo: TextStyle, vol
                 aoMudar = { campos[i] = it }, aoTirar = { campos.removeAt(i) }) }
             if (def != null && (def.tipo in ACEITA_LINHAS || campos.isEmpty())) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
                 BotaoMini("+ linha", p) { campos.add(CampoForm(null, "", "")) }
-                if (def.tipo == com.huryel.novely.data.FxTipo.PAINEL || def.tipo == com.huryel.novely.data.FxTipo.JANELA) {
+                if (def.tipo == com.huryel.novely.data.FxTipo.PAINEL || def.tipo == com.huryel.novely.data.FxTipo.JANELA || def.tipo == com.huryel.novely.data.FxTipo.SISTEMA) {
                     BotaoMini("+ barra", p) { campos.add(CampoForm("HP", " ", "100/100")) }
                     BotaoMini("+ rótulo", p) { campos.add(CampoForm("Rótulo", ": ", "")) }
                     BotaoMini("+ tarefa", p) { campos.add(CampoForm(null, "", "", check = true)) }

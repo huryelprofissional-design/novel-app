@@ -475,6 +475,9 @@ class Preferencias(ctx: Context) {
     val modoPaginas = bool("paginas", false)
     /** Reduzir animações: troca movimentos por cortes/fades curtos e deixa os efeitos de escrita parados. */
     val reduzirAnimacoes = bool("reduzirAnimacoes", false)
+    /** janelas de sistema: cor (nome da paleta ou #rrggbb) e brilho animado */
+    val corSistema = texto("corSistema", "azul")
+    val brilhoSistema = bool("brilhoSistema", true)
     /** Alto contraste: textos secundários e bordas bem mais visíveis. */
     val altoContraste = bool("altoContraste", false)
     /** Botões escondidos na barra de baixo do leitor: "OUVIR,ROLAR"… */
