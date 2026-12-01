@@ -281,7 +281,7 @@ private fun FxFrase(texto: String, modo: String, base: TextStyle, vez: Int) {
             fundo = Modifier.background(Brush.radialGradient(listOf(Color(0x38FF5A96).copy(alpha = 0.22f * e), Color.Transparent))).padding(horizontal = 16.dp, vertical = 6.dp) }
         "furia" -> st = base.copy(color = Color(0xFFFF4D5E), fontWeight = FontWeight.Bold, shadow = Shadow(Color(0xFFFF0000), blurRadius = 14f))
         "raiva" -> st = base.copy(color = Color(0xFFFFB0B0))
-        "zoom" -> { st = base.copy(fontWeight = FontWeight.SemiBold); fundo = Modifier.drawBehind { linhasVelocidade(e) } }
+        "zoom" -> { st = base.copy(fontWeight = FontWeight.SemiBold); fundo = Modifier.padding(vertical = 4.dp).clipToBounds().drawBehind { linhasVelocidade(e) }.padding(horizontal = 12.dp, vertical = 20.dp) }
         "lento", "epigrafe" -> st = base.copy(fontFamily = InstrumentSerif, fontSize = base.fontSize * 1.3f, letterSpacing = (2 - 8 * (1 - e)).coerceAtLeast(-2f).sp, fontStyle = if (modo == "epigrafe") FontStyle.Italic else null)
         "flash" -> st = base.copy(fontFamily = InstrumentSerif, fontSize = base.fontSize * 1.6f)
         "aurora" -> st = base.copy(fontFamily = InstrumentSerif, fontSize = base.fontSize * 1.5f, brush = Brush.linearGradient(listOf(Color(0xFF6BFFB0), Color(0xFF6BB8FF), Color(0xFFD29BFF), Color(0xFF6BFFB0)),
